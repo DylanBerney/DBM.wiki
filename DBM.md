@@ -29,10 +29,26 @@ Moodle de DBM : https://moodle.cpnv.ch/moodle/mod/page/view.php?id=42249
 - Gateway : 10.10.10.2
 - Name servers : 10.10.10.2
 
+### SQL_AD :
+
+OS : Windows Server 2022 
+Nom : SQL_AD
+IP : 10.10.10.11
+Masque de sous-réseau : 255.255.255.0
+GW : 10.10.10.2
+Server DNS : localhost
+Server secondaire : 10.10.10.2
+Domaine : DBM.local
+Services :
+- AD DS
+- DNS
+
 ### Documentations :
 
 Installations et configuration d'un SQL Server sur Ubuntu :
 - https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-ubuntu?view=sql-server-ver16&tabs=ubuntu2004
+Restauration de la base de donnée AdventureWorks2022 (Onglet T-SQL) :
+- https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure?view=sql-server-ver15&tabs=tsql
 
 ## 1 . Création de la machine virtuelle Ubuntu (Server SQL) et configuration de SQL
 ### Configurations de la VM :
@@ -70,7 +86,7 @@ Check le statut du service :
 systemctl status mssql-server --no-pager
 ```
 
-### Installation des tools pour SQL
+### Installation des tools pour SQL et connexion à la base de donnée en local
 
 Chercher la clef GPG :
 ```
@@ -82,10 +98,55 @@ Enregistrer le repo de Microsoft :
 curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
 ```
 
-Mettre a jouer les sources liste et installations des paquets de développeur :
+Mettre a jouer les sources liste et installations des paquets de développeur et installer les bons tools :
 ```
 sudo apt-get update
+sudo apt-get upgrade
 sudo apt-get install mssql-tools18 unixodbc-dev
+echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc
 ```
 
-Ajout d'une variable d'environnement pour faire en sorte que sqlcmd et 
+Test de connexion à la base de donnée en local :
+```
+sqlcmd -S localhost -U SA -p
+```
+
+### Restaurer une base de donnée de test 
+
+
+Télécharger le .bak d'adventureWorks2022 :
+```
+sudo wget https://github.com/Microsoft/sql-server-samples/releases/download/adventureworks/AdventureWorks2022.bak
+```
+
+Créer le dossier backup 
+```
+ sudo mkdir /var/opt/mssql/backup
+```
+
+Déplacer le .bak dans le dossier backup
+
+```
+sudo mv AdventureWorks2022.bak /var/opt/mssql/backup
+```
+
+Rentrer dans MSSQL en local avec votre mot de passe
+```
+sqlcmd -S localhost -U SA -p
+```
+
+Restoration de la base de donnée AdventureWorks2022
+```
+USE [master];
+GO 
+RESTORE DATABASE [AdventureWorks2022] 
+FROM DISK = '/var/opt/mssql/backup/AdventureWorks2022.bak' 
+WITH 
+MOVE 'AdventureWorks2022' TO '/var/opt/mssql/data/AdventureWorks2022.mdf', 
+MOVE 'AdventureWorks2022_log' TO '/var/opt/mssql/data/AdventureWorks2022_log.ldf', 
+FILE = 1, 
+NOUNLOAD, 
+STATS = 5; 
+GO
+```
+
