@@ -25,12 +25,14 @@ Moodle de DBM : https://moodle.cpnv.ch/moodle/mod/page/view.php?id=42249
 ## Configurations diverses
 ### NAT :
 
-- Subnet : 10.10.10.0/24
-- Gateway : 10.10.10.2
-- Name servers : 10.10.10.2
-
+```
+Subnet : 10.10.10.0/24
+Gateway : 10.10.10.2
+Name servers : 10.10.10.2
+```
 ### SQL_AD :
 
+```
 OS : Windows Server 2022 
 Nom : SQL_AD
 IP : 10.10.10.11
@@ -42,6 +44,7 @@ Domaine : DBM.local
 Services :
 - AD DS
 - DNS
+```
 
 ### Documentations :
 
