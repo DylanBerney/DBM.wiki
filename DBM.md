@@ -20,7 +20,7 @@ Moodle de DBM : https://moodle.cpnv.ch/moodle/mod/page/view.php?id=42249
 
 - Chaque semaine un nouveau chapitre sera libérer sur moodle.
 - Pour chaque chapitre vous rédigerez le rapport de réalisation du laboratoire.
-- A la fin de la semaine vous déposerez dans moodle le document produit au format **PDF**
+- A la fin de la semaine vous déposerez dans Moodle le document produit au format **PDF**
 
 ## Configurations diverses
 ### NAT :
@@ -46,6 +46,9 @@ Services :
 - DNS
 ```
 
+Installer SQL Server Management Studio sur le server Windows 2022 :
+- https://learn.microsoft.com/en-us/sql/ssms/download-sql-server-management-studio-ssms?view=sql-server-ver16
+
 ### Documentations :
 
 Installations et configuration d'un SQL Server sur Ubuntu :
@@ -58,6 +61,7 @@ Restauration de la base de donnée AdventureWorks2022 (Onglet T-SQL) :
 
 - OS : Ubuntu Server 22.04
 - Network : 10.10.10.10 255.255.255.0
+- Name server : 10.10.10.11
 - Name : sqlserver
 - user : dylan
 ### Installation et configuration de SQL
@@ -104,14 +108,14 @@ curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /et
 Mettre a jouer les sources liste et installations des paquets de développeur et installer les bons tools :
 ```
 sudo apt-get update
-sudo apt-get upgrade
 sudo apt-get install mssql-tools18 unixodbc-dev
+sudo apt install sqlcmd
 echo 'export PATH="$PATH:/opt/mssql-tools/bin"' >> ~/.bashrc
 ```
 
 Test de connexion à la base de donnée en local :
 ```
-sqlcmd -S localhost -U SA -p
+sqlcmd -S localhost -U SA
 ```
 
 ### Restaurer une base de donnée de test 
@@ -124,7 +128,7 @@ sudo wget https://github.com/Microsoft/sql-server-samples/releases/download/adve
 
 Créer le dossier backup 
 ```
- sudo mkdir /var/opt/mssql/backup
+sudo mkdir /var/opt/mssql/backup
 ```
 
 Déplacer le .bak dans le dossier backup
@@ -135,7 +139,7 @@ sudo mv AdventureWorks2022.bak /var/opt/mssql/backup
 
 Rentrer dans MSSQL en local avec votre mot de passe
 ```
-sqlcmd -S localhost -U SA -p
+sqlcmd -S localhost -U SA
 ```
 
 Restoration de la base de donnée AdventureWorks2022
@@ -153,3 +157,26 @@ STATS = 5;
 GO
 ```
 
+### Intégrer le serveur Ubuntu dans le domaine
+
+Faire attention a ce que le Server DNS du serveur Ubuntu soit l'IP de l'AD
+
+Installer les paquets realmd :
+
+```
+sudo apt install realmd sssd sssd-tools libnss-sss libpam-sss adcli samba-common-bin oddjob oddjob-mkhomedir packagekit
+```
+
+Découvrir le domaine :
+
+```
+realm discover DBM.local
+```
+
+
+Joindre le domaine :
+```
+sudo realm join DBM.local
+```
+Il faut ensuite rentrer le mot de passe de l'administrateur du domaine.
+Si vous avez un Windows server en français il faut créer un compte Administrator et le mettre dans les Admins du domaine.
