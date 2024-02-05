@@ -157,6 +157,11 @@ STATS = 5;
 GO
 ```
 
+Credential de connexion :
+```
+User : SA
+Mot de passe : Passw0rd avec deux dollars au lieu des s
+```
 ### Intégrer le serveur Ubuntu dans le domaine
 
 Faire attention a ce que le Server DNS du serveur Ubuntu soit l'IP de l'AD
@@ -180,3 +185,100 @@ sudo realm join DBM.local
 ```
 Il faut ensuite rentrer le mot de passe de l'administrateur du domaine.
 Si vous avez un Windows server en français il faut créer un compte Administrator et le mettre dans les Admins du domaine.
+
+# SQL studio
+## Créer une base de donne dans SQL studio
+### En interface graphique 
+![Creation base de donnée](assets/createdatabase1.png)
+
+Laisser les config par défaut :
+![Creation base de donnée](assets/createdatabase2.png)
+
+### Avec un script :
+
+Script de création de base de donnée :
+```
+# Give permissions to user to the folder /tsql
+chmod 777 /tsql
+
+#Create database
+USE MASTER
+GO
+CREATE DATABASE TSQL
+ON PRIMARY
+(	NAME = TSQL_DATA,
+	FILENAME = '/tsql/TSQL.mdf',
+	SIZE = 10MB,
+	MAXSIZE = 40MB,
+	FILEGROWTH = 10 %)
+LOG ON
+(	NAME = TSQL_log,
+	FILENAME = '/tsql/TSQL_log.ldf',
+	SIZE = 2MB,
+	MAXSIZE = 10MB,
+	FILEGROWTH = 2MB)
+Go
+```
+
+## Définir un groupe de fichier pour un base de donnée :
+### En interface graphique 
+![Definir un groupe de fichier](assets/createdatabase3.png)
+
+
+![Definir un groupe de fichier](assets/createdatabase4.png)
+
+### Avec un script :
+```
+ALTER DATABASE TSQL
+ADD FILEGROUP TPTSQL;
+GO
+```
+
+## Ajout d'un fichier dans une base de donnée :
+### En interface graphique 
+![Ajout un fichier1](assets/createdatabase5.png)
+
+![Ajout un fichier2](assets/createdatabase6.png)
+
+### Avec un script :
+```
+ALTER DATABASE TSQL
+ADD FILE
+(
+	NAME = TSQL_2,
+	FILENAME = '/tsql/TSQL_2.mdf',
+	SIZE = 10MB,
+    MAXSIZE = 20MB,
+    FILEGROWTH = 2MB
+)
+TO FILEGROUP TPTSQL;
+GO
+
+```
+
+## Ajout d'un fichier log 
+### En interface graphique :
+![Ajout un fichier2](assets/createdatabase7.png)
+
+### Avec un script :
+```
+ALTER DATABASE TSQL
+ADD FILE
+(
+	NAME = TSQL_log2,
+	FILENAME = '/tsql/TSQL_log2.mdf',
+	SIZE = 10MB,
+    MAXSIZE = 20MB,
+    FILEGROWTH = 2MB
+)
+GO
+
+```
+
+## Modifier un fichier de données
+### En interface graphique :
+![Ajout un fichier2](assets/createdatabase8.png)
+### Avec un script :
+```
+
+```
