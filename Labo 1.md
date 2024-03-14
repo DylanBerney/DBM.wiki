@@ -1,26 +1,40 @@
-# DBM 
+# Laboratoire 1
 
-Moodle de DBM : https://moodle.cpnv.ch/moodle/mod/page/view.php?id=42249
+## Questionnaire
 
-## Objectifs pédagogiques
+```
+1. Quelle édition de SQL Server est disponible gratuitement ?
 
-### Installer et configurer le SGBD Microsoft SQL Server
+Réponse : D :
 
-- Créer une base de données et organiser le stockage des fichiers de données
+2. Quelles propriétés doit posséder le compte d'utilisateur Windows utilisé pour les services SQL Server ?
 
-- Définir les permissions et contrôles d'accès sur la base et gérer les certificats
+Réponse : B et D :
 
-- Automatiser et planifier des tâches d'administration courante
+3. Si deux instances SQL Server sont installées sur le même poste, combien d'instances du service SQL Server Agent vont être définies:
 
-- Créer des plans de sauvegarde et de restauration des données
+Réponse : B :
 
-- Mettre en place des surveillances en continu de la base sur les modifications et sur ses performances
+4. Le service d'indexation de texte intégral est-il commun à toutes les instances installées sur le poste ?
 
-### Protocole d'installation et évaluation
+Réponse : A :
 
-- Chaque semaine un nouveau chapitre sera libérer sur moodle.
-- Pour chaque chapitre vous rédigerez le rapport de réalisation du laboratoire.
-- A la fin de la semaine vous déposerez dans Moodle le document produit au format **PDF**
+5. Quelles éditions de SQL Server permettent d'être abonné à un service de réplication ?
+
+Réponse : A, B, C et D :
+
+6. Quel programme faut-il lancer pour installer une nouvelle instance de SQL Server?
+
+Réponse : A, B et C :
+
+7. Quel est le mode de sécurité défini par défaut lors de l'installation d'une instance de SQL Server ?
+
+Réponse : B et C:
+
+8. Quelle base d'exemple est installée de façon automatique sur toute nouvelle instance de SQL Server 2016 ?
+
+Réponse : A :
+```
 
 ## Configurations diverses
 ### NAT :
@@ -185,100 +199,3 @@ sudo realm join DBM.local
 ```
 Il faut ensuite rentrer le mot de passe de l'administrateur du domaine.
 Si vous avez un Windows server en français il faut créer un compte Administrator et le mettre dans les Admins du domaine.
-
-# SQL studio
-## Créer une base de donne dans SQL studio
-### En interface graphique 
-![Creation base de donnée](assets/createdatabase1.png)
-
-Laisser les config par défaut :
-![Creation base de donnée](assets/createdatabase2.png)
-
-### Avec un script :
-
-Script de création de base de donnée :
-```
-# Give permissions to user to the folder /tsql
-chmod 777 /tsql
-
-#Create database
-USE MASTER
-GO
-CREATE DATABASE TSQL
-ON PRIMARY
-(	NAME = TSQL_DATA,
-	FILENAME = '/tsql/TSQL.mdf',
-	SIZE = 10MB,
-	MAXSIZE = 40MB,
-	FILEGROWTH = 10 %)
-LOG ON
-(	NAME = TSQL_log,
-	FILENAME = '/tsql/TSQL_log.ldf',
-	SIZE = 2MB,
-	MAXSIZE = 10MB,
-	FILEGROWTH = 2MB)
-Go
-```
-
-## Définir un groupe de fichier pour un base de donnée :
-### En interface graphique 
-![Definir un groupe de fichier](assets/createdatabase3.png)
-
-
-![Definir un groupe de fichier](assets/createdatabase4.png)
-
-### Avec un script :
-```
-ALTER DATABASE TSQL
-ADD FILEGROUP TPTSQL;
-GO
-```
-
-## Ajout d'un fichier dans une base de donnée :
-### En interface graphique 
-![Ajout un fichier1](assets/createdatabase5.png)
-
-![Ajout un fichier2](assets/createdatabase6.png)
-
-### Avec un script :
-```
-ALTER DATABASE TSQL
-ADD FILE
-(
-	NAME = TSQL_2,
-	FILENAME = '/tsql/TSQL_2.mdf',
-	SIZE = 10MB,
-    MAXSIZE = 20MB,
-    FILEGROWTH = 2MB
-)
-TO FILEGROUP TPTSQL;
-GO
-
-```
-
-## Ajout d'un fichier log 
-### En interface graphique :
-![Ajout un fichier2](assets/createdatabase7.png)
-
-### Avec un script :
-```
-ALTER DATABASE TSQL
-ADD FILE
-(
-	NAME = TSQL_log2,
-	FILENAME = '/tsql/TSQL_log2.mdf',
-	SIZE = 10MB,
-    MAXSIZE = 20MB,
-    FILEGROWTH = 2MB
-)
-GO
-
-```
-
-## Modifier un fichier de données
-### En interface graphique :
-![Ajout un fichier2](assets/createdatabase8.png)
-### Avec un script :
-```
-
-```
